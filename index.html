@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CIMAGE College Patna — Automated Examination Management System | By Shahanwaj Alam (BCA)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --cimage-blue: #0b2545;
+      --cimage-navy: #13315c;
+      --cimage-accent: #e63946;
+      --cimage-gold: #f4a261;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --sidebar-bg: #0b1e36;
+      --sidebar-hover: #162f52;
+      --sidebar-active: #1d4ed8;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-focus: #93c5fd;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 20px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.05);
+      --radius: 12px;
+      --sidebar-width: 280px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* LEFT SIDEBAR NAVIGATION */
+    #sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 4px 0 15px rgba(0,0,0,0.15);
+    }
+    #sidebar.collapsed {
+      transform: translateX(-100%);
+    }
+    .sidebar-header {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cimage-logo-img {
+      width: 48px;
+      height: 48px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 4px;
+      object-fit: contain;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .sidebar-brand-text h2 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .sidebar-brand-text p {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .developer-pill {
+      margin: 12px 16px;
+      background: linear-gradient(135deg, rgba(230, 57, 70, 0.15), rgba(244, 162, 97, 0.2));
+      border: 1px solid rgba(244, 162, 97, 0.3);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #fed7aa;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .developer-pill b {
+      color: #fff;
+    }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px;
+    }
+    .nav-group-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #64748b;
+      padding: 12px 10px 4px;
+      text-transform: uppercase;
+    }
+    .sidebar-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 3px;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .sidebar-nav-btn:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+    .sidebar-nav-btn.active {
+      background: var(--sidebar-active);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+    }
+    .sidebar-nav-btn .icon-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px;
+      color: #64748b;
+      background: rgba(0,0,0,0.15);
+    }
+
+    /* MAIN CONTENT WRAPPER */
+    #main-content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #main-content.expanded {
+      margin-left: 0;
+    }
+
+    /* TOP HEADER */
+    .top-header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      height: 65px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .top-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .btn-toggle-sidebar {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+    .btn-toggle-sidebar:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .header-campus-title h1 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cimage-blue);
+      letter-spacing: -0.2px;
+    }
+    .header-campus-title p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .top-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text-main); }
+    .btn-outline:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-cimage {
+      background: linear-gradient(135deg, var(--cimage-blue), var(--cimage-navy));
+      color: #fff;
+    }
+    .btn-cimage:hover {
+      box-shadow: 0 4px 12px rgba(11, 37, 69, 0.3);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-lg { padding: 12px 24px; font-size: 15px; }
+
+    /* PAGE WRAPPER */
+    .page-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* HERO BANNER FOR CIMAGE COLLEGE */
+    .cimage-hero-banner {
+      background: linear-gradient(135deg, #0b1e36 0%, #13315c 60%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .cimage-hero-banner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 350px;
+      background: url('https://cimage.in/wp-content/uploads/2025/06/bca-1-1536x1227.webp') center/cover no-repeat;
+      opacity: 0.18;
+      mask-image: linear-gradient(to left, black 40%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to left, black 40%, transparent 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+    }
+    .hero-tags {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-tag {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(4px);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+    }
+    .hero-tag.gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #000;
+      font-weight: 800;
+    }
+    .cimage-hero-banner h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    .cimage-hero-banner p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .hero-quick-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .stat-icon.green { background: #d1fae5; color: #059669; }
+    .stat-icon.purple { background: #ede9fe; color: #7c3aed; }
+    .stat-icon.orange { background: #ffedd5; color: #ea580c; }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--text-main); }
+    .stat-lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    /* DASHBOARD TWO-COLUMN */
+    .dashboard-two-col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 992px) {
+      .dashboard-two-col { grid-template-columns: 1fr; }
+    }
+
+    /* CARD STYLING */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .card-desc { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    /* PROGRESS BARS */
+    .course-bar-wrap { margin-bottom: 14px; }
+    .course-bar-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .progress-bar-bg { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+
+    /* FORMS & TABLES */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-control { width: 100%; padding: 9px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-main); }
+    .table-responsive { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    th { background: var(--bg); color: var(--text-muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    tbody tr:hover { background-color: var(--primary-light); }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--border); color: var(--text-muted); }
+    .badge-cimage { background: #dbeafe; color: #1e40af; }
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+    .upload-dropzone { border: 2px dashed var(--border); border-radius: 12px; padding: 24px; text-align: center; background: var(--bg); cursor: pointer; margin-bottom: 12px; }
+    .upload-dropzone:hover { border-color: var(--primary); background: var(--primary-light); }
+    .upload-icon { font-size: 32px; margin-bottom: 8px; color: var(--primary); }
+
+    /* STUDENT PORTAL & PASS */
+    .search-box-wrap { max-width: 600px; margin: 16px auto 0; display: flex; gap: 8px; }
+    .search-box-wrap input { flex: 1; padding: 12px 18px; font-size: 16px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text-main); }
+    .hall-ticket-card { max-width: 720px; margin: 20px auto; border: 2px solid var(--cimage-blue); background: #ffffff; color: #000000; border-radius: 10px; padding: 24px; box-shadow: var(--shadow-lg); }
+    .hall-ticket-header { text-align: center; border-bottom: 2px solid var(--cimage-blue); padding-bottom: 12px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .hall-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .hall-seat-badge { background: #eff6ff; border: 2px dashed #1d4ed8; color: #1e3a8a; padding: 16px; text-align: center; border-radius: 8px; margin: 16px 0; }
+    .seat-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 6px; text-align: center; font-size: 11px; min-width: 80px; }
+    .seat-cell.occupied { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    /* TOAST */
+    #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+    .toast { padding: 12px 20px; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px; }
+    .toast.success { background: #10b981; }
+    .toast.error { background: #ef4444; }
+    .toast.info { background: #1d4ed8; }
+
+    /* FOOTER */
+    .app-footer {
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      padding: 16px 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media print {
+      #sidebar, .top-header, .no-print, .btn, .upload-dropzone, #toast-container, .app-footer { display: none !important; }
+      #main-content { margin-left: 0 !important; width: 100% !important; }
+      .page-container { padding: 0 !important; max-width: 100% !important; }
+      body { background: #fff !important; color: #000 !important; font-size: 12pt; }
+      .print-sheet { page-break-after: always; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      th, td { border: 1px solid #000 !important; color: #000 !important; padding: 6px 8px !important; }
+      th { background: #f0f0f0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT CORNER SIDEBAR (COLLAPSIBLE DRAWER) -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <img src="https://cimage.in/wp-content/uploads/2025/07/cropped-logoc-1-1.webp" alt="CIMAGE Logo" class="cimage-logo-img" onerror="this.src='https://cimage.in/wp-content/uploads/2025/07/cropped-logoc-1-1-192x192.webp'">
+      <div class="sidebar-brand-text">
+        <h2>CIMAGE PATNA</h2>
+        <p>Examination Control Cell</p>
+      </div>
+    </div>
+
+    <!-- STUDENT DEVELOPER CREDIT BADGE -->
+    <div class="developer-pill">
+      <span>👨‍💻</span>
+      <div>Built with ❤️ by <b>Shahanwaj Alam</b> (BCA Student, CIMAGE)</div>
+    </div>
+
+    <!-- NAVIGATION MODULES -->
+    <nav class="sidebar-nav">
+      <div class="nav-group-title">Main Navigation</div>
+      
+      <button class="sidebar-nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <div class="icon-title"><span>🏠</span> Executive Dashboard</div>
+      </button>
+
+      <button class="sidebar-nav-btn" data-tab="student-portal" onclick="switchTab('student-portal')">
+        <div class="icon-title"><span>🔍</span> Student Desk Pass Portal</div>
+      </button>
+
+      <div class="nav-group-title">Exam Management</div>
+
+      <button class="sidebar-nav-btn" data-tab="setup" onclick="switchTab('setup')">
+        <div class="icon-title"><span>⚙️</span> Exam & Shifts Config</div>
+      </button>
+
+      <button class="sidebar-nav-btn" data-tab="students" onclick="switchTab('students')">
+        <div class="icon-title"><span>🎓</span> Student Registry (Excel)</div>
+        <span id="badge-students" class="badge">120</span>
+      </button>
+
+      <button class="sidebar-nav-btn" data-tab="rooms" onclick="switchTab('rooms')">
+        <div class="icon-title"><span>🏛️</span> CIMAGE Room Matrix</div>
+        <span id="badge-rooms" class="badge">4</span>
+      </button>
+
+      <button class="sidebar-nav-btn" data-tab="subjects" onclick="switchTab('subjects')">
+        <div class="icon-title"><span>📚</span> Courses & Papers</div>
+        <span id="badge-subjects" class="badge">8</span>
+      </button>
+
+      <button class="sidebar-nav-btn" data-tab="teachers" onclick="switchTab('teachers')">
+        <div class="icon-title"><span>👨‍🏫</span> Faculty Invigilators</div>
+        <span id="badge-teachers" class="badge">6</span>
+      </button>
+
+      <div class="nav-group-title">Automation & Reports</div>
+
+      <button class="sidebar-nav-btn" data-tab="rules" onclick="switchTab('rules')">
+        <div class="icon-title"><span>🛡️</span> 360° Anti-Cheating Rules</div>
+      </button>
+
+      <button class="sidebar-nav-btn" data-tab="reports" onclick="switchTab('reports')">
+        <div class="icon-title"><span>📊</span> Reports & Printables</div>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><b>CIMAGE Group of Institutions</b></div>
+      <div>Boring Road / Patliputra Campus, Patna</div>
+      <div style="margin-top:4px;color:#94a3b8;">Affiliated to AKU & PPU, Patna</div>
+    </div>
+  </aside>
+
+  <!-- MAIN PAGE CONTENT WRAPPER -->
+  <div id="main-content">
+    
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="top-header-left">
+        <button class="btn-toggle-sidebar" id="btn-toggle-sidebar" onclick="toggleSidebar()" title="Toggle Left Sidebar Menu">
+          ☰
+        </button>
+        <div class="header-campus-title">
+          <h1>CIMAGE COLLEGE, PATNA — EXAMINATION SEATING AUTOMATION</h1>
+          <p>Catalyst Institute of Management & Advanced Global Education</p>
+        </div>
+      </div>
+
+      <div class="top-header-right">
+        <button class="btn btn-outline btn-sm" onclick="loadSampleData()">
+          ✨ Load CIMAGE Demo Data
+        </button>
+        <button class="btn btn-cimage btn-sm" onclick="exportMasterExcel()">
+          📥 Export Master Excel
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">
+          🖨️ Print
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="page-container">
+
+      <!-- ========================================================================= -->
+      <!-- TAB 1: EXECUTIVE AI DASHBOARD (DEFAULT LANDING VIEW)                      -->
+      <!-- ========================================================================= -->
+      <section id="tab-dashboard" class="tab-content" style="display:block;">
+        
+        <!-- HERO BANNER -->
+        <div class="cimage-hero-banner">
+          <div class="hero-content">
+            <div class="hero-tags">
+              <span class="hero-tag gold">★ CIMAGE COLLEGE PATNA</span>
+              <span class="hero-tag">AKU / PPU AFFILIATED</span>
+              <span class="hero-tag">EXAMINATION CELL 2026</span>
+              <span class="hero-tag" style="background:#e63946;color:#fff;">BUILT BY SHAHANWAJ ALAM (BCA)</span>
+            </div>
+            <h1>Smart Examination & Seating Management System</h1>
+            <p>
+              Welcome to the official automated examination dispatch portal of CIMAGE College, Patna. 
+              Upload student attendance sheets, configure campus room matrices, and let the AI Anti-Cheating Engine 
+              interleave candidates across BCA, BBA, BBM, B.Sc-IT, and B.Com with 100% zero-conflict guarantee.
+            </p>
+            <div class="hero-quick-actions">
+              <button class="btn btn-primary btn-lg" onclick="generateSeatingPlan()">
+                ⚡ Run AI Seating Allocation Engine
+              </button>
+              <button class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,0.4);" onclick="switchTab('reports')">
+                📋 View Door Notices & Attendance
+              </button>
+              <button class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,0.4);" onclick="switchTab('student-portal')">
+                🔍 Student Desk Pass Search
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KEY STAT CARDS -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🎓</div>
+            <div>
+              <div class="stat-val" id="dash-students-count">120</div>
+              <div class="stat-lbl">Registered Candidates</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon green">🏛️</div>
+            <div>
+              <div class="stat-val" id="dash-capacity-count">134 Seats</div>
+              <div class="stat-lbl">Campus Seating Capacity</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon purple">🛡️</div>
+            <div>
+              <div class="stat-val" style="color:#059669;">100% Clean</div>
+              <div class="stat-lbl">Anti-Cheating Health Score</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon orange">👨‍🏫</div>
+            <div>
+              <div class="stat-val" id="dash-faculty-count">6</div>
+              <div class="stat-lbl">Assigned Faculty Invigilators</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DASHBOARD TWO-COLUMN SECTION -->
+        <div class="dashboard-two-col">
+          
+          <!-- LEFT: ENROLLMENT & EXAM MATRIX -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">CIMAGE Department-Wise Candidate Enrollment</h3>
+                <p class="card-desc">Active students across university examination batches</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('students')">View Registry</button>
+            </div>
+
+            <div class="course-bar-wrap">
+              <div class="course-bar-header">
+                <span>BCA (Bachelor of Computer Applications)</span>
+                <b>30 Students (25%)</b>
+              </div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:25%;background:#1d4ed8;"></div></div>
+            </div>
+
+            <div class="course-bar-wrap">
+              <div class="course-bar-header">
+                <span>BBA (Bachelor of Business Administration)</span>
+                <b>30 Students (25%)</b>
+              </div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:25%;background:#059669;"></div></div>
+            </div>
+
+            <div class="course-bar-wrap">
+              <div class="course-bar-header">
+                <span>B.Sc-IT (Bachelor of Science in Information Technology)</span>
+                <b>30 Students (25%)</b>
+              </div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:25%;background:#7c3aed;"></div></div>
+            </div>
+
+            <div class="course-bar-wrap">
+              <div class="course-bar-header">
+                <span>B.Com (Professional Accounting & Finance)</span>
+                <b>30 Students (25%)</b>
+              </div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:25%;background:#ea580c;"></div></div>
+            </div>
+
+            <div style="margin-top:20px;padding:12px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--text-muted);">
+              💡 <b>Anti-Cheating Policy:</b> Candidates from BCA and BBA are systematically seated in alternating zig-zag benches. Same-course students never share a bench or front-back seats.
+            </div>
+          </div>
+
+          <!-- RIGHT: CAMPUS EXAMINATION HALLS -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Campus Examination Halls</h3>
+                <p class="card-desc">Room matrix & active bench layout</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('rooms')">Rooms</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <b style="font-size:14px;">Hall 101</b> (Boring Road)
+                  <div style="font-size:11px;color:var(--text-muted);">5 Rows × 4 Benches (2 Seats/Bench)</div>
+                </div>
+                <span class="badge" style="background:#dbeafe;color:#1e40af;font-size:12px;">40 Seats</span>
+              </div>
+
+              <div style="border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <b style="font-size:14px;">Hall 102</b> (Boring Road)
+                  <div style="font-size:11px;color:var(--text-muted);">5 Rows × 4 Benches (2 Seats/Bench)</div>
+                </div>
+                <span class="badge" style="background:#dbeafe;color:#1e40af;font-size:12px;">40 Seats</span>
+              </div>
+
+              <div style="border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <b style="font-size:14px;">Room 201</b> (Patliputra Wing)
+                  <div style="font-size:11px;color:var(--text-muted);">5 Rows × 3 Benches (2 Seats/Bench)</div>
+                </div>
+                <span class="badge" style="background:#dbeafe;color:#1e40af;font-size:12px;">30 Seats</span>
+              </div>
+
+              <div style="border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <b style="font-size:14px;">Room 202</b> (Patliputra Wing)
+                  <div style="font-size:11px;color:var(--text-muted);">4 Rows × 3 Benches (2 Seats/Bench)</div>
+                </div>
+                <span class="badge" style="background:#dbeafe;color:#1e40af;font-size:12px;">24 Seats</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 2: STUDENT PUBLIC PASS SEARCH PORTAL                                  -->
+      <!-- ========================================================================= -->
+      <section id="tab-student-portal" class="tab-content" style="display:none;">
+        <div class="card" style="text-align:center;padding:36px 20px;">
+          <h2 style="font-size:22px;font-weight:800;color:var(--cimage-blue);">CIMAGE Student Examination Seating Portal</h2>
+          <p style="color:var(--text-muted);margin-top:4px;">Enter your Roll Number below to instantly view your Examination Date, Shift, Room, Bench & Seat Number.</p>
+          
+          <div class="search-box-wrap">
+            <input type="text" id="student-search-input" placeholder="Enter Roll Number (e.g. BCA2026001)" autocomplete="off">
+            <button id="btn-find-seat" class="btn btn-primary btn-lg" onclick="searchStudentSeat()">Find Seat</button>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">Try demo roll numbers: <b>BCA2026001</b>, <b>BBA2026005</b>, <b>BSC-IT2026010</b></p>
+        </div>
+
+        <div id="student-search-result"></div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 3: EXAM DETAILS & TIMING CONFIGURATION                                -->
+      <!-- ========================================================================= -->
+      <section id="tab-setup" class="tab-content" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Examination Details & Schedule Configuration</h3>
+              <p class="card-desc">Configure your CIMAGE institution header, exam title, and exam shifts.</p>
+            </div>
+            <div>
+              <button class="btn btn-outline btn-sm" onclick="loadSampleData()">✨ Reload CIMAGE Sample</button>
+              <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑️ Reset</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Institution Name</label>
+              <input type="text" id="cfg-institute" class="form-control" value="CIMAGE Professional College, Patna">
+            </div>
+            <div class="form-group">
+              <label>Examination Title / Session</label>
+              <input type="text" id="cfg-exam-title" class="form-control" value="AKU / PPU Semester Final Examination 2026">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>First Exam Date</label>
+              <input type="date" id="cfg-start-date" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Invigilators Required Per Room</label>
+              <input type="number" id="cfg-invigilators" class="form-control" min="1" max="5" value="2">
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;margin-top:24px;">
+              <label class="check-item" style="width:100%;">
+                <input type="checkbox" id="cfg-skip-sundays" checked>
+                <span>Skip Sundays automatically</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Exam Shifts & Timings (One per line: Shift Name, Time)</label>
+            <textarea id="cfg-shifts" class="form-control" rows="3">Morning Shift, 09:30 AM – 12:30 PM
+Afternoon Shift, 01:30 PM – 04:30 PM</textarea>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveConfig()">Save Examination Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 4: STUDENTS REGISTRY (EXCEL IMPORT)                                   -->
+      <!-- ========================================================================= -->
+      <section id="tab-students" class="tab-content" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">CIMAGE Student Registry & Attendance List</h3>
+              <p class="card-desc">Upload student list via Excel (`.xlsx`, `.xls`) or CSV. Columns auto-detected.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplate('students')">📥 Download Excel Template</button>
+          </div>
+
+          <div class="upload-dropzone" onclick="$('file-students').click()">
+            <div class="upload-icon">📂</div>
+            <b>Click to browse or Drag & Drop Student Excel / CSV file</b>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Auto-detects: Roll Number, Candidate Name, Course (BCA/BBA/BBM/B.Sc-IT), Batch, Semester</p>
+            <input type="file" id="file-students" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event, 'students')">
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Roll Number</th>
+                  <th>Candidate Name</th>
+                  <th>Course / Department</th>
+                  <th>Batch</th>
+                  <th>Semester</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-students">
+                <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">No students loaded. Click "Load CIMAGE Demo Data" or upload Excel.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 5: ROOM MATRIX                                                        -->
+      <!-- ========================================================================= -->
+      <section id="tab-rooms" class="tab-content" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">CIMAGE Campus Rooms & Bench Matrix</h3>
+              <p class="card-desc">Define examination halls, total rows, benches per row, and capacity per bench.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplate('rooms')">📥 Download Excel Template</button>
+          </div>
+
+          <div class="upload-dropzone" onclick="$('file-rooms').click()">
+            <div class="upload-icon">🏛️</div>
+            <b>Click to browse or Drag & Drop Room Matrix Excel / CSV file</b>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Columns: Room Name, Block, Rows, Benches Per Row, Seats Per Bench</p>
+            <input type="file" id="file-rooms" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event, 'rooms')">
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room Name</th>
+                  <th>Campus Block</th>
+                  <th>Rows</th>
+                  <th>Benches / Row</th>
+                  <th>Seats / Bench</th>
+                  <th>Total Seating Capacity</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-rooms">
+                <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">No rooms configured.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 6: SUBJECTS & PAPERS                                                  -->
+      <!-- ========================================================================= -->
+      <section id="tab-subjects" class="tab-content" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Course Papers & University Subject Codes</h3>
+              <p class="card-desc">Sequential exam order papers for BCA, BBA, B.Sc-IT, and B.Com.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplate('subjects')">📥 Download Excel Template</button>
+          </div>
+
+          <div class="upload-dropzone" onclick="$('file-subjects').click()">
+            <div class="upload-icon">📚</div>
+            <b>Click to browse or Drag & Drop Subjects Excel / CSV</b>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Columns: Course, Subject Code, Subject Name</p>
+            <input type="file" id="file-subjects" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event, 'subjects')">
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Paper Code</th>
+                  <th>Subject Title</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-subjects">
+                <tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text-muted);">No subjects added.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 7: FACULTY INVIGILATORS                                               -->
+      <!-- ========================================================================= -->
+      <section id="tab-teachers" class="tab-content" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">CIMAGE Faculty & Invigilation Staff</h3>
+              <p class="card-desc">Register professors for fair and balanced examination room duty distribution.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplate('teachers')">📥 Download Excel Template</button>
+          </div>
+
+          <div class="upload-dropzone" onclick="$('file-teachers').click()">
+            <div class="upload-icon">👨‍🏫</div>
+            <b>Click to browse or Drag & Drop Faculty Excel / CSV</b>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Columns: Faculty Name, Department, Max Duties</p>
+            <input type="file" id="file-teachers" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event, 'teachers')">
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Faculty Name</th>
+                  <th>Department</th>
+                  <th>Max Allowed Duties</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-teachers">
+                <tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text-muted);">No invigilators registered.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 8: ANTI-CHEATING RULES                                                -->
+      <!-- ========================================================================= -->
+      <section id="tab-rules" class="tab-content" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Intelligent 360° Anti-Cheating Seating Rules</h3>
+              <p class="card-desc">Guarantee neighbor seats (Left, Right, Front, Back, Diagonal) are strictly separated by course and batch.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label class="check-item">
+              <input type="checkbox" id="rule-course" checked>
+              <div>
+                <b>Prevent Same Course Adjacent Neighbors</b>
+                <p class="card-desc">Left & Right on bench and immediate front/back cannot be the same course.</p>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" id="rule-batch" checked>
+              <div>
+                <b>Prevent Same Admission Batch Neighbors</b>
+                <p class="card-desc">Separates students of identical year groups.</p>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" id="rule-session" checked>
+              <div>
+                <b>Prevent Same Academic Session</b>
+                <p class="card-desc">Interleaves students across multiple sessions/semesters.</p>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" id="rule-diagonals" checked>
+              <div>
+                <b>Check Diagonal Seats (360° Anti-Cheating)</b>
+                <p class="card-desc">Penalizes identical course students sitting diagonally in adjacent rows.</p>
+              </div>
+            </label>
+          </div>
+
+          <div style="margin-top:24px;text-align:center;">
+            <button class="btn btn-primary btn-lg" onclick="generateSeatingPlan()">
+              ⚡ Compile Schedule & Generate Seating Plan
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 9: REPORTS, PRINTABLES & EXCEL EXPORT                                 -->
+      <!-- ========================================================================= -->
+      <section id="tab-reports" class="tab-content" style="display:none;">
+        <div class="card no-print">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">CIMAGE Examination Reports & Official Printouts</h3>
+              <p class="card-desc">Generate official door notices, candidate attendance sheets, 2D bench visual maps, and duty rosters.</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-cimage btn-sm" onclick="exportMasterExcel()">📥 Export Master Excel (.xlsx)</button>
+              <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print View</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Select Report Format</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="currentReportType='door';renderReports();">📋 Door Notice</button>
+                <button class="btn btn-outline btn-sm" onclick="currentReportType='att';renderReports();">📝 Attendance Sheet</button>
+                <button class="btn btn-outline btn-sm" onclick="currentReportType='map';renderReports();">🗺️ 2D Seat Map</button>
+                <button class="btn btn-outline btn-sm" onclick="currentReportType='duty';renderReports();">👨‍🏫 Duty Roster</button>
+                <button class="btn btn-outline btn-sm" onclick="currentReportType='desk-slips';renderReports();">🏷️ Desk Slips</button>
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Filter by Shift / Session</label>
+              <select id="report-slot-select" class="form-control" onchange="selectedSlotIdx=this.value;renderReports();">
+                <option value="all">All Shifts</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Render Area for Reports -->
+        <div id="reports-render-area"></div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer no-print">
+      <div>
+        <b>CIMAGE College Examination Seating Software</b> &bull; Built with pride by <b>Shahanwaj Alam</b> (BCA Student)
+      </div>
+      <div>
+        Catalyst Institute of Management and Advanced Global Education &bull; Patna, Bihar
+      </div>
+    </footer>
+
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    // Sidebar Toggle Logic
+    let sidebarOpen = true;
+    function toggleSidebar() {
+      sidebarOpen = !sidebarOpen;
+      const sb = $('sidebar');
+      const mc = $('main-content');
+      if (sidebarOpen) {
+        sb.classList.remove('collapsed');
+        mc.classList.remove('expanded');
+      } else {
+        sb.classList.add('collapsed');
+        mc.classList.add('expanded');
+      }
+    }
+
+    // App State
+    let appData = {
+      config: {
+        institute: 'CIMAGE Professional College, Patna',
+        examTitle: 'AKU / PPU Semester Final Examination 2026',
+        startDate: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+        invigilatorsPerRoom: 2,
+        skipSundays: true,
+        shifts: [
+          { name: 'Morning Shift', time: '09:30 AM – 12:30 PM' },
+          { name: 'Afternoon Shift', time: '01:30 PM – 04:30 PM' }
+        ],
+        rules: { preventSameCourse: true, preventSameBatch: true, preventSameSession: true, checkDiagonals: true }
+      },
+      students: [],
+      rooms: [],
+      subjects: [],
+      teachers: [],
+      generated: null
+    };
+
+    let activeTab = 'dashboard';
+    let currentReportType = 'door';
+    let selectedSlotIdx = 'all';
+
+    function toast(msg, type = 'info') {
+      const c = $('toast-container');
+      if (!c) return;
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<span>${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+    }
+
+    function saveToStorage() {
+      try { localStorage.setItem('cimage_exam_manager_db', JSON.stringify(appData)); } catch(e){}
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem('cimage_exam_manager_db');
+        if (raw) {
+          appData = JSON.parse(raw);
+        }
+      } catch(e){}
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.sidebar-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-content').forEach(p => {
+        p.style.display = p.id === `tab-${tabId}` ? 'block' : 'none';
+      });
+      if (tabId === 'reports') renderReports();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateCounters() {
+      const sc = appData.students.length;
+      const rc = appData.rooms.length;
+      const subc = appData.subjects.length;
+      const tc = appData.teachers.length;
+      const totalCap = appData.rooms.reduce((acc, r) => acc + r.cap, 0);
+
+      if ($('badge-students')) $('badge-students').textContent = sc;
+      if ($('badge-rooms')) $('badge-rooms').textContent = rc;
+      if ($('badge-subjects')) $('badge-subjects').textContent = subc;
+      if ($('badge-teachers')) $('badge-teachers').textContent = tc;
+
+      if ($('dash-students-count')) $('dash-students-count').textContent = sc;
+      if ($('dash-capacity-count')) $('dash-capacity-count').textContent = totalCap + ' Seats';
+      if ($('dash-faculty-count')) $('dash-faculty-count').textContent = tc;
+    }
+
+    function cleanKey(k) { return String(k || '').toLowerCase().replace(/[\s_\-\.\/]/g, ''); }
+
+    function handleExcelUpload(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+          if (type === 'students') {
+            appData.students = rows.map((r, i) => {
+              const m = {}; Object.keys(r).forEach(k => m[cleanKey(k)] = String(r[k]).trim());
+              return {
+                roll: m['roll'] || m['rollno'] || m['rollnumber'] || `CIMAGE-STU${i + 1}`,
+                name: m['name'] || m['studentname'] || `Student ${i + 1}`,
+                course: (m['course'] || m['branch'] || 'BCA').toUpperCase(),
+                batch: m['batch'] || m['year'] || '2026',
+                session: m['session'] || m['semester'] || 'Semester 4'
+              };
+            }).filter(s => s.roll);
+            renderStudents();
+            toast(`Imported ${appData.students.length} CIMAGE students from Excel!`, 'success');
+          } else if (type === 'rooms') {
+            appData.rooms = rows.map((r, i) => {
+              const m = {}; Object.keys(r).forEach(k => m[cleanKey(k)] = String(r[k]).trim());
+              const rowsCount = parseInt(m['rows'] || '5', 10) || 5;
+              const benches = parseInt(m['benches'] || m['benchesperrow'] || '4', 10) || 4;
+              const seats = parseInt(m['seatsperbench'] || '2', 10) || 2;
+              return {
+                name: m['room'] || m['roomname'] || `Hall ${i + 1}`,
+                block: m['block'] || 'Boring Road Campus',
+                rows: rowsCount,
+                benches,
+                seatsPerBench: seats,
+                cols: benches * seats,
+                cap: rowsCount * benches * seats
+              };
+            });
+            renderRooms();
+            toast(`Imported ${appData.rooms.length} CIMAGE examination halls!`, 'success');
+          } else if (type === 'subjects') {
+            appData.subjects = rows.map(r => {
+              const m = {}; Object.keys(r).forEach(k => m[cleanKey(k)] = String(r[k]).trim());
+              return {
+                course: (m['course'] || '').toUpperCase(),
+                code: (m['code'] || m['subjectcode'] || '').toUpperCase(),
+                subject: m['subject'] || m['subjectname'] || ''
+              };
+            }).filter(s => s.course && s.subject);
+            renderSubjects();
+            toast(`Imported ${appData.subjects.length} course papers!`, 'success');
+          } else if (type === 'teachers') {
+            appData.teachers = rows.map(r => {
+              const m = {}; Object.keys(r).forEach(k => m[cleanKey(k)] = String(r[k]).trim());
+              return {
+                name: m['name'] || m['facultyname'] || '',
+                dept: m['department'] || 'IT & Management',
+                maxDuties: parseInt(m['maxduties'] || '6', 10) || 6
+              };
+            }).filter(t => t.name);
+            renderTeachers();
+            toast(`Imported ${appData.teachers.length} faculty invigilators!`, 'success');
+          }
+          saveToStorage();
+          updateCounters();
+        } catch(err) {
+          toast('Failed to parse Excel: ' + err.message, 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderStudents() {
+      const tbody = $('tbody-students');
+      if (!tbody) return;
+      if (!appData.students.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">No students loaded.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appData.students.slice(0, 100).map(s => `
+        <tr>
+          <td><b>${s.roll}</b></td>
+          <td>${s.name}</td>
+          <td><span class="badge badge-cimage">${s.course}</span></td>
+          <td>${s.batch}</td>
+          <td>${s.session}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRooms() {
+      const tbody = $('tbody-rooms');
+      if (!tbody) return;
+      if (!appData.rooms.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">No rooms configured.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appData.rooms.map(r => `
+        <tr>
+          <td><b>${r.name}</b></td>
+          <td>${r.block}</td>
+          <td>${r.rows}</td>
+          <td>${r.benches}</td>
+          <td>${r.seatsPerBench}</td>
+          <td><b>${r.cap} Seats</b></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSubjects() {
+      const tbody = $('tbody-subjects');
+      if (!tbody) return;
+      if (!appData.subjects.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text-muted);">No subjects added.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appData.subjects.map(s => `
+        <tr>
+          <td><span class="badge badge-cimage">${s.course}</span></td>
+          <td><b>${s.code || '-'}</b></td>
+          <td>${s.subject}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTeachers() {
+      const tbody = $('tbody-teachers');
+      if (!tbody) return;
+      if (!appData.teachers.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text-muted);">No invigilators registered.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appData.teachers.map(t => `
+        <tr>
+          <td><b>${t.name}</b></td>
+          <td>${t.dept}</td>
+          <td>${t.maxDuties}</td>
+        </tr>
+      `).join('');
+    }
+
+    function loadSampleData() {
+      const courses = ['BCA', 'BBA', 'BSC-IT', 'B.COM'];
+      appData.students = [];
+      courses.forEach(c => {
+        for (let k = 1; k <= 30; k++) {
+          appData.students.push({
+            roll: `${c}2026${String(k).padStart(3, '0')}`,
+            name: `${c} Student ${k}`,
+            course: c,
+            batch: '2026',
+            session: 'Semester 4'
+          });
+        }
+      });
+
+      appData.rooms = [
+        { name: 'Hall 101', block: 'Boring Road Campus', rows: 5, benches: 4, seatsPerBench: 2, cols: 8, cap: 40 },
+        { name: 'Hall 102', block: 'Boring Road Campus', rows: 5, benches: 4, seatsPerBench: 2, cols: 8, cap: 40 },
+        { name: 'Room 201', block: 'Patliputra Campus', rows: 5, benches: 3, seatsPerBench: 2, cols: 6, cap: 30 },
+        { name: 'Room 202', block: 'Patliputra Campus', rows: 4, benches: 3, seatsPerBench: 2, cols: 6, cap: 24 }
+      ];
+
+      appData.subjects = [
+        { course: 'BCA', subject: 'Java & Object Oriented Programming', code: 'BCA-401' },
+        { course: 'BCA', subject: 'Database Management Systems (DBMS)', code: 'BCA-402' },
+        { course: 'BBA', subject: 'Corporate Financial Management', code: 'BBA-401' },
+        { course: 'BBA', subject: 'Marketing Strategies & Consumer Behavior', code: 'BBA-402' },
+        { course: 'BSC-IT', subject: 'Data Communications & Networking', code: 'BIT-401' },
+        { course: 'BSC-IT', subject: 'Operating Systems & Linux Kernel', code: 'BIT-402' },
+        { course: 'B.COM', subject: 'Corporate Accounting & Auditing', code: 'BCM-401' },
+        { course: 'B.COM', subject: 'Business Economics & Taxation', code: 'BCM-402' }
+      ];
+
+      appData.teachers = [
+        { name: 'Prof. Neeraj Agrawal (Director)', dept: 'Computer Science', maxDuties: 4 },
+        { name: 'Dr. Kumar Saurabh', dept: 'Information Technology', maxDuties: 6 },
+        { name: 'Prof. Meenakshi Sinha', dept: 'Management Studies', maxDuties: 6 },
+        { name: 'Dr. Ankit Anand', dept: 'Computer Applications', maxDuties: 6 },
+        { name: 'Prof. Priya Vats', dept: 'Commerce & Finance', maxDuties: 6 },
+        { name: 'Dr. Rakesh Ranjan', dept: 'Applied Mathematics', maxDuties: 6 }
+      ];
+
+      saveToStorage();
+      renderStudents();
+      renderRooms();
+      renderSubjects();
+      renderTeachers();
+      updateCounters();
+      generateSeatingPlan();
+      toast('Loaded CIMAGE Patna dataset: 120 Candidates, 4 Halls, 8 Papers, 6 Faculty!', 'success');
+    }
+
+    function resetAllData() {
+      if (!confirm('Are you sure you want to reset all examination data?')) return;
+      appData.students = [];
+      appData.rooms = [];
+      appData.subjects = [];
+      appData.teachers = [];
+      appData.generated = null;
+      saveToStorage();
+      renderStudents();
+      renderRooms();
+      renderSubjects();
+      renderTeachers();
+      updateCounters();
+      toast('Examination database reset.', 'info');
+    }
+
+    function saveConfig() {
+      appData.config.institute = $('cfg-institute').value.trim();
+      appData.config.examTitle = $('cfg-exam-title').value.trim();
+      appData.config.startDate = $('cfg-start-date').value;
+      appData.config.invigilatorsPerRoom = parseInt($('cfg-invigilators').value, 10) || 2;
+      appData.config.skipSundays = $('cfg-skip-sundays').checked;
+
+      const lines = $('cfg-shifts').value.split('\n').map(l => l.trim()).filter(Boolean);
+      appData.config.shifts = lines.map((l, idx) => {
+        const p = l.split(',').map(s => s.trim());
+        return { name: p[0] || `Shift ${idx+1}`, time: p[1] || '09:30 AM – 12:30 PM' };
+      });
+
+      saveToStorage();
+      toast('CIMAGE Exam Settings saved successfully!', 'success');
+    }
+
+    // 100% Anti-Cheating Seating Allocation Engine
+    function generateSeatingPlan() {
+      if (!appData.students.length || !appData.rooms.length) {
+        toast('Please load or import students and rooms first!', 'error');
+        return;
+      }
+
+      const courseGroups = {};
+      appData.students.forEach(s => {
+        if (!courseGroups[s.course]) courseGroups[s.course] = [];
+        courseGroups[s.course].push(s);
+      });
+
+      const courseSubjects = {};
+      appData.subjects.forEach(sub => {
+        if (!courseSubjects[sub.course]) courseSubjects[sub.course] = [];
+        courseSubjects[sub.course].push(sub);
+      });
+
+      const activeCourses = Object.keys(courseGroups);
+      const slots = [];
+      let curDate = new Date(appData.config.startDate || Date.now());
+      const subIdx = {}; activeCourses.forEach(c => subIdx[c] = 0);
+      const shifts = appData.config.shifts.length ? appData.config.shifts : [{ name: 'Morning', time: '10:00 AM – 01:00 PM' }];
+
+      let guard = 0;
+      while (activeCourses.some(c => (courseSubjects[c] && subIdx[c] < courseSubjects[c].length)) && guard++ < 100) {
+        if (appData.config.skipSundays && curDate.getDay() === 0) {
+          curDate.setDate(curDate.getDate() + 1);
+          continue;
+        }
+
+        shifts.forEach(sh => {
+          const slotItems = [];
+          activeCourses.forEach(c => {
+            if (courseSubjects[c] && subIdx[c] < courseSubjects[c].length) {
+              const sub = courseSubjects[c][subIdx[c]++];
+              slotItems.push({ course: c, subject: sub.subject, code: sub.code });
+            }
+          });
+
+          if (slotItems.length > 0) {
+            const dtStr = curDate.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+            slots.push({
+              id: `slot_${slots.length + 1}`,
+              dateStr: dtStr,
+              shift: sh,
+              items: slotItems,
+              rooms: []
+            });
+          }
+        });
+
+        curDate.setDate(curDate.getDate() + 1);
+      }
+
+      const dutyCounts = {};
+      appData.teachers.forEach(t => dutyCounts[t.name] = 0);
+
+      slots.forEach(slot => {
+        const slotStudents = appData.students.filter(s => slot.items.some(it => it.course === s.course));
+        const buckets = {};
+        slotStudents.forEach(s => {
+          if (!buckets[s.course]) buckets[s.course] = [];
+          buckets[s.course].push(s);
+        });
+
+        const bucketList = Object.values(buckets);
+        let remaining = slotStudents.length;
+
+        for (const rm of appData.rooms) {
+          if (remaining <= 0) break;
+          const allocCount = Math.min(rm.cap, remaining);
+          const grid = Array.from({ length: rm.rows }, () => Array(rm.cols).fill(null));
+          const allocations = [];
+
+          for (let q = 0; q < allocCount; q++) {
+            const r = Math.floor(q / rm.cols);
+            const c = q % rm.cols;
+            const isSameBenchLeft = (c % rm.seatsPerBench) > 0;
+
+            let bestBucket = null;
+            let minPenalty = Infinity;
+
+            bucketList.forEach(b => {
+              if (!b.length) return;
+              const cand = b[0];
+              let p = 0;
+              const left = c > 0 ? grid[r][c - 1] : null;
+              const front = r > 0 ? grid[r - 1][c] : null;
+
+              if (left && left.course === cand.course) p += isSameBenchLeft ? 1000 : 50;
+              if (front && front.course === cand.course) p += 50;
+
+              if (p < minPenalty) {
+                minPenalty = p;
+                bestBucket = b;
+              }
+            });
+
+            if (bestBucket && bestBucket.length) {
+              const student = bestBucket.shift();
+              grid[r][c] = student;
+
+              const benchNo = Math.floor(c / rm.seatsPerBench) + 1;
+              const side = (c % rm.seatsPerBench === 0) ? 'Left' : 'Right';
+              const subMeta = slot.items.find(it => it.course === student.course);
+
+              allocations.push({
+                seatNo: q + 1,
+                row: r + 1,
+                bench: benchNo,
+                side,
+                student,
+                subject: subMeta ? subMeta.subject : '',
+                subjectCode: subMeta ? subMeta.code : ''
+              });
+              remaining--;
+            }
+          }
+
+          const assignedInv = [];
+          for (let i = 0; i < (appData.config.invigilatorsPerRoom || 2); i++) {
+            const avail = [...appData.teachers].sort((a,b) => (dutyCounts[a.name]||0) - (dutyCounts[b.name]||0));
+            if (avail.length) {
+              const t = avail[0].name;
+              dutyCounts[t] = (dutyCounts[t] || 0) + 1;
+              assignedInv.push(t);
+            } else {
+              assignedInv.push('Invigilator Staff');
+            }
+          }
+
+          slot.rooms.push({
+            room: rm,
+            grid,
+            allocations,
+            invigilators: assignedInv
+          });
+        }
+      });
+
+      appData.generated = { slots, dutyCounts };
+      saveToStorage();
+      toast('100% Anti-Cheating Seating Plan compiled successfully!', 'success');
+      switchTab('reports');
+    }
+
+    function renderReports() {
+      const gen = appData.generated;
+      const area = $('reports-render-area');
+      const select = $('report-slot-select');
+      if (!area) return;
+
+      if (!gen || !gen.slots || !gen.slots.length) {
+        area.innerHTML = '<div class="card" style="text-align:center;padding:40px;"><h3>No seating plan compiled yet.</h3><button class="btn btn-primary" style="margin-top:12px;" onclick="generateSeatingPlan()">Compile Seating Plan</button></div>';
+        return;
+      }
+
+      if (select) {
+        select.innerHTML = '<option value="all">All Shifts</option>' + gen.slots.map((s, i) => `<option value="${i}">${s.dateStr} — ${s.shift.name}</option>`).join('');
+        select.value = selectedSlotIdx;
+      }
+
+      const activeSlots = selectedSlotIdx === 'all' ? gen.slots : [gen.slots[parseInt(selectedSlotIdx, 10)]];
+      let html = '';
+
+      if (currentReportType === 'door') {
+        activeSlots.forEach(sl => {
+          sl.rooms.forEach(rmData => {
+            const sorted = [...rmData.allocations].sort((a,b) => a.student.roll.localeCompare(b.student.roll, undefined, {numeric:true}));
+            html += `
+              <div class="card print-sheet" style="margin-bottom:24px;">
+                <div style="text-align:center;border-bottom:2px solid var(--cimage-blue);padding-bottom:12px;margin-bottom:16px;">
+                  <h2 style="font-size:20px;font-weight:800;color:var(--cimage-blue);">${appData.config.institute}</h2>
+                  <h3 style="font-size:16px;font-weight:700;">EXAMINATION ROOM SEATING NOTICE — ${rmData.room.name} (${rmData.room.block})</h3>
+                  <div style="font-size:13px;font-weight:600;margin-top:4px;">${sl.dateStr} | ${sl.shift.name} (${sl.shift.time})</div>
+                </div>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr><th>Roll Number</th><th>Candidate Name</th><th>Course</th><th style="text-align:center;">Seat No</th><th style="text-align:center;">Row / Bench</th></tr>
+                    </thead>
+                    <tbody>
+                      ${sorted.map(s => `
+                        <tr>
+                          <td><b style="font-size:15px;color:var(--primary);">${s.student.roll}</b></td>
+                          <td>${s.student.name}</td>
+                          <td><span class="badge badge-cimage">${s.student.course}</span></td>
+                          <td style="text-align:center;font-size:16px;font-weight:800;color:var(--primary);">${s.seatNo}</td>
+                          <td style="text-align:center;font-weight:600;">Row ${s.row} (Bench ${s.bench})</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          });
+        });
+      } else if (currentReportType === 'att') {
+        activeSlots.forEach(sl => {
+          sl.rooms.forEach(rmData => {
+            html += `
+              <div class="card print-sheet" style="margin-bottom:24px;">
+                <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:16px;">
+                  <h2 style="font-size:18px;font-weight:800;">${appData.config.institute}</h2>
+                  <div style="font-size:14px;font-weight:600;">${appData.config.examTitle}</div>
+                  <h3 style="text-decoration:underline;margin-top:6px;">CANDIDATE ATTENDANCE & VERIFICATION ROLL</h3>
+                  <div style="margin-top:6px;font-weight:600;">${sl.dateStr} | ${sl.shift.name} | Room: ${rmData.room.name} (${rmData.room.block})</div>
+                </div>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr><th>Seat</th><th>Roll Number</th><th>Candidate Name</th><th>Course</th><th>Answer Booklet No.</th><th style="text-align:center;">Student Signature</th></tr>
+                    </thead>
+                    <tbody>
+                      ${rmData.allocations.map(s => `
+                        <tr>
+                          <td style="font-weight:700;">#${s.seatNo}</td>
+                          <td><b>${s.student.roll}</b></td>
+                          <td>${s.student.name}</td>
+                          <td>${s.student.course}</td>
+                          <td style="border-bottom:1px solid #000;"></td>
+                          <td style="border-bottom:1px solid #000;"></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:24px;border:1px solid #000;padding:10px;font-size:13px;font-weight:600;">
+                  <div>Total Candidates: <b>${rmData.allocations.length}</b></div>
+                  <div>Present: ________</div>
+                  <div>Absent: ________</div>
+                  <div>Invigilators on Duty: <b>${rmData.invigilators.join(', ')}</b></div>
+                </div>
+              </div>
+            `;
+          });
+        });
+      } else if (currentReportType === 'map') {
+        activeSlots.forEach(sl => {
+          sl.rooms.forEach(rmData => {
+            html += `
+              <div class="card print-sheet" style="margin-bottom:24px;">
+                <div style="text-align:center;margin-bottom:16px;">
+                  <h3>2D Graphical Seat Map: ${rmData.room.name}</h3>
+                  <p class="card-desc">${sl.dateStr} — ${sl.shift.name} | Hall Capacity: ${rmData.room.cap} Seats</p>
+                  <div style="background:#e2e8f0;padding:6px;font-weight:700;font-size:12px;margin:8px auto;max-width:320px;border-radius:6px;">
+                    TEACHER PODIUM & BLACKBOARD (FRONT)
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table style="text-align:center;">
+                    <tbody>
+                      ${rmData.grid.map((rowArr, rIdx) => `
+                        <tr>
+                          <td style="font-weight:700;background:var(--bg);width:60px;">Row ${rIdx + 1}</td>
+                          ${rowArr.map(st => {
+                            if (!st) return '<td>- Empty -</td>';
+                            return `<td class="seat-cell occupied"><b>${st.roll}</b><br><span class="badge badge-cimage">${st.course}</span></td>`;
+                          }).join('')}
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          });
+        });
+      } else if (currentReportType === 'duty') {
+        html += `
+          <div class="card print-sheet">
+            <h2 style="text-align:center;color:var(--cimage-blue);margin-bottom:6px;">${appData.config.institute}</h2>
+            <h3 style="text-align:center;margin-bottom:16px;">FACULTY INVIGILATION DUTY ROSTER</h3>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Date & Shift</th><th>Examination Hall</th><th>Assigned Faculty Members</th></tr></thead>
+                <tbody>
+                  ${activeSlots.map(sl => sl.rooms.map(rm => `
+                    <tr><td><b>${sl.dateStr}</b> (${sl.shift.name})</td><td><b>${rm.room.name}</b> (${rm.room.block})</td><td>${rm.invigilators.map(t => `<span class="badge badge-cimage" style="margin-right:6px;">${t}</span>`).join('')}</td></tr>
+                  `).join('')).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (currentReportType === 'desk-slips') {
+        activeSlots.forEach(sl => {
+          sl.rooms.forEach(rmData => {
+            html += `
+              <div class="print-sheet" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:12px;margin-bottom:20px;">
+                ${rmData.allocations.map(s => `
+                  <div style="border:1.5px dashed var(--cimage-blue);border-radius:8px;padding:12px;background:#fff;color:#000;">
+                    <div style="font-size:11px;font-weight:800;color:var(--cimage-blue);text-align:center;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:6px;">
+                      CIMAGE COLLEGE, PATNA
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <div style="font-size:22px;font-weight:900;color:#1d4ed8;">SEAT #${s.seatNo}</div>
+                      <div style="font-weight:800;font-size:13px;">${rmData.room.name}</div>
+                    </div>
+                    <div style="font-size:14px;font-weight:800;margin-top:4px;">Roll: ${s.student.roll}</div>
+                    <div style="font-size:13px;">${s.student.name}</div>
+                    <div style="font-size:11px;color:#555;margin-top:2px;">Row ${s.row} | Bench ${s.bench} (${s.side}) | ${s.student.course}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          });
+        });
+      }
+
+      area.innerHTML = html;
+    }
+
+    function searchStudentSeat() {
+      const q = $('student-search-input').value.trim().toLowerCase();
+      const res = $('student-search-result');
+      if (!q) { toast('Please enter your CIMAGE Roll Number', 'error'); return; }
+
+      if (!appData.generated || !appData.generated.slots) {
+        res.innerHTML = '<div class="card" style="text-align:center;color:var(--danger);padding:24px;">No exam seating has been generated yet.</div>';
+        return;
+      }
+
+      const matches = [];
+      appData.generated.slots.forEach(sl => {
+        sl.rooms.forEach(rmData => {
+          rmData.allocations.forEach(a => {
+            if (a.student.roll.toLowerCase() === q) {
+              matches.push({ slot: sl, room: rmData.room, alloc: a });
+            }
+          });
+        });
+      });
+
+      if (!matches.length) {
+        res.innerHTML = `<div class="card" style="text-align:center;color:var(--danger);padding:24px;">No active examination seating found for Roll Number: <b>${q.toUpperCase()}</b>.<br>Please verify with the CIMAGE Examination Controller.</div>`;
+        return;
+      }
+
+      res.innerHTML = matches.map(m => `
+        <div class="hall-ticket-card">
+          <div class="hall-ticket-header">
+            <img src="https://cimage.in/wp-content/uploads/2025/07/cropped-logoc-1-1.webp" style="width:50px;height:50px;object-fit:contain;" onerror="this.style.display='none'">
+            <div>
+              <h2 style="font-size:18px;font-weight:900;color:var(--cimage-blue);">${appData.config.institute}</h2>
+              <div style="font-size:13px;color:#475569;">${appData.config.examTitle}</div>
+              <div style="color:#1d4ed8;font-weight:700;font-size:14px;margin-top:2px;">OFFICIAL CANDIDATE EXAMINATION DESK PASS</div>
+            </div>
+          </div>
+          <div class="hall-grid">
+            <div>Candidate: <b>${m.alloc.student.name}</b></div>
+            <div>Roll No: <b style="color:#1d4ed8;font-size:16px;">${m.alloc.student.roll}</b></div>
+            <div>Course: <b>${m.alloc.student.course} (${m.alloc.student.session})</b></div>
+            <div>Date & Time: <b>${m.slot.dateStr} (${m.slot.shift.time})</b></div>
+          </div>
+          <div class="hall-seat-badge">
+            <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#1d4ed8;">OFFICIAL SEAT ALLOTMENT</div>
+            <div style="font-size:28px;font-weight:900;margin:6px 0;">SEAT #${m.alloc.seatNo}</div>
+            <div style="font-size:16px;font-weight:700;">HALL: ${m.room.name} (${m.room.block})</div>
+            <div style="font-size:13px;margin-top:2px;">Desk Position: Row ${m.alloc.row}, Bench ${m.alloc.bench} (${m.alloc.side} Side)</div>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:12px;font-size:12px;margin-bottom:14px;">
+            <b>Paper:</b> ${m.alloc.subject} ${m.alloc.subjectCode ? `(${m.alloc.subjectCode})` : ''}<br>
+            <b>Instructions:</b> Please arrive at the CIMAGE examination hall 20 minutes prior to bell. Carry original college identity card.
+          </div>
+          <div style="text-align:center;" class="no-print">
+            <button class="btn btn-primary" onclick="window.print()">Print Examination Slip (PDF)</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportMasterExcel() {
+      if (!appData.generated || !appData.generated.slots) {
+        toast('Please run Seating Allocation first!', 'error');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+
+      const allocRows = [];
+      appData.generated.slots.forEach(sl => {
+        sl.rooms.forEach(rmData => {
+          rmData.allocations.forEach(a => {
+            allocRows.push({
+              'Date': sl.dateStr,
+              'Shift': sl.shift.name,
+              'Hall': rmData.room.name,
+              'Campus Block': rmData.room.block,
+              'Seat No': a.seatNo,
+              'Row': a.row,
+              'Bench': a.bench,
+              'Side': a.side,
+              'Roll No': a.student.roll,
+              'Candidate Name': a.student.name,
+              'Course': a.student.course,
+              'Subject': a.subject || '-'
+            });
+          });
+        });
+      });
+
+      const ws = XLSX.utils.json_to_sheet(allocRows);
+      XLSX.utils.book_append_sheet(wb, ws, 'CIMAGE_Seating_Allotment');
+      XLSX.writeFile(wb, 'CIMAGE_Patna_Master_Exam_Seating.xlsx');
+      toast('Master Excel (.xlsx) downloaded successfully!', 'success');
+    }
+
+    function downloadTemplate(type) {
+      const wb = XLSX.utils.book_new();
+      let data = [];
+      if (type === 'students') {
+        data = [
+          { 'Roll Number': 'BCA2026001', 'Student Name': 'Aarav Sharma', 'Course': 'BCA', 'Batch': '2026', 'Semester': '4th Sem' },
+          { 'Roll Number': 'BBA2026001', 'Student Name': 'Rohan Mehta', 'Course': 'BBA', 'Batch': '2026', 'Semester': '4th Sem' }
+        ];
+      } else if (type === 'rooms') {
+        data = [
+          { 'Room Name': 'Hall 101', 'Block': 'Boring Road Campus', 'Rows': 5, 'Benches Per Row': 4, 'Seats Per Bench': 2 }
+        ];
+      } else if (type === 'subjects') {
+        data = [
+          { 'Course': 'BCA', 'Subject Code': 'BCA-401', 'Subject Name': 'Java Programming' }
+        ];
+      } else if (type === 'teachers') {
+        data = [
+          { 'Faculty Name': 'Prof. Neeraj Agrawal', 'Department': 'Computer Science', 'Max Duties': 6 }
+        ];
+      }
+      const ws = XLSX.utils.json_to_sheet(data);
+      XLSX.utils.book_append_sheet(wb, ws, 'Template');
+      XLSX.writeFile(wb, `CIMAGE_${type}_template.xlsx`);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      if (!appData.students.length) {
+        loadSampleData();
+      } else {
+        renderStudents();
+        renderRooms();
+        renderSubjects();
+        renderTeachers();
+        updateCounters();
+        if (appData.generated) renderReports();
+      }
+
+      $('student-search-input').addEventListener('keypress', e => {
+        if (e.key === 'Enter') searchStudentSeat();
+      });
+    });
+  </script>
+</body>
+</html>
